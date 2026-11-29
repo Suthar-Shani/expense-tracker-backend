@@ -30,11 +30,13 @@ class AccountController
             $accountsCol = Database::getCollection('accounts');
             $accounts = $accountsCol->find(['user_fk' => $userId]);
 
-            foreach ($accounts as &$acc) {
+            $result = [];
+            foreach ($accounts as $acc) {
                 $acc['amount'] = (float)$acc['amount'];
+                $result[] = $acc;
             }
 
-            return ResponseHelper::success($response, $accounts, 'Accounts retrieved successfully');
+            return ResponseHelper::success($response, $result, 'Accounts retrieved successfully');
         } catch (\Exception $e) {
             return ResponseHelper::error($response, 'Failed to fetch accounts: ' . $e->getMessage(), 500);
         }

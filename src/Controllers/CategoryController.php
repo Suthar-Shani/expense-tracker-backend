@@ -56,7 +56,8 @@ class CategoryController
                 }
             }
 
-            foreach ($categories as &$cat) {
+            $result = [];
+            foreach ($categories as $cat) {
                 $catId = (string)($cat['_id'] ?? $cat['id'] ?? '');
                 $budget = (float)($cat['budget'] ?? $cat['baseAmount'] ?? 0);
                 $cat['budget'] = $budget;
@@ -69,9 +70,10 @@ class CategoryController
                 $cat['total_spent'] = round($stats['total_spent'], 2);
                 $cat['remaining_budget'] = round(max(0, $budget - $stats['total_spent']), 2);
                 $cat['spent_percentage'] = $budget > 0 ? round(min(100, ($stats['total_spent'] / $budget) * 100), 1) : 0;
+                $result[] = $cat;
             }
 
-            return ResponseHelper::success($response, $categories, 'Categories retrieved successfully');
+            return ResponseHelper::success($response, $result, 'Categories retrieved successfully');
         } catch (\Exception $e) {
             return ResponseHelper::error($response, 'Failed to fetch categories: ' . $e->getMessage(), 500);
         }
@@ -102,9 +104,10 @@ class CategoryController
                 ]
             ]);
 
-            $txCount = count($transactions);
+            $txCount = 0;
             $totalSpent = 0.0;
             foreach ($transactions as $tx) {
+                $txCount++;
                 if (isset($tx['type']) && strtolower((string)$tx['type']) === 'expense') {
                     $totalSpent += (float)($tx['amount'] ?? 0);
                 }
@@ -292,7 +295,8 @@ class CategoryController
             }
 
             $txCol = Database::getCollection('transactions');
-            $linkedTx = $txCol->find(['category_fk' => $categoryId, 'user_fk' => $userId]);
+            $linkedTxCursor = $txCol->find(['category_fk' => $categoryId, 'user_fk' => $userId]);
+            $linkedTx = is_array($linkedTxCursor) ? $linkedTxCursor : iterator_to_array($linkedTxCursor, false);
             $linkedCount = count($linkedTx);
 
             if ($linkedCount > 0 && !$force) {

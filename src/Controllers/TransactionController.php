@@ -77,7 +77,8 @@ class TransactionController
             }
 
             // Enrich transactions with O(1) in-memory lookups
-            foreach ($transactions as &$tx) {
+            $result = [];
+            foreach ($transactions as $tx) {
                 $tx['amount'] = (float)$tx['amount'];
 
                 $catId = (string)($tx['category_fk'] ?? '');
@@ -91,9 +92,10 @@ class TransactionController
                     $tx['account_title'] = null;
                     $tx['account_type'] = null;
                 }
+                $result[] = $tx;
             }
 
-            return ResponseHelper::success($response, $transactions, 'Transactions retrieved successfully');
+            return ResponseHelper::success($response, $result, 'Transactions retrieved successfully');
         } catch (\Exception $e) {
             return ResponseHelper::error($response, 'Failed to fetch transactions: ' . $e->getMessage(), 500);
         }
