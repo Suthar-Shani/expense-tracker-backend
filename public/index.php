@@ -9,6 +9,7 @@ use App\Controllers\CategoryController;
 use App\Controllers\AccountController;
 use App\Controllers\TransactionController;
 use App\Controllers\DashboardController;
+use App\Controllers\AiController;
 use App\Helpers\ResponseHelper;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -110,7 +111,10 @@ $app->get('/api', function (Request $request, Response $response) {
             'GET /api/dashboard/summary' => '[Auth] Top metric cards (Total balance, income, expenses, net savings, savings rate)',
             'GET /api/dashboard/spending-overview' => '[Auth] Monthly income vs expenses comparison chart data (?months=6)',
             'GET /api/dashboard/expense-breakdown' => '[Auth] Category expense breakdown & donut chart data (?month=YYYY-MM or ?timeframe=...)',
-            'GET /api/dashboard/recent-transactions' => '[Auth] Recent transactions list with categories and accounts (?limit=5)'
+            'GET /api/dashboard/recent-transactions' => '[Auth] Recent transactions list with categories and accounts (?limit=5)',
+
+            // AI Assistant
+            'POST /api/ai/ask' => '[Auth] Ask Gemini AI assistant about your finances or general questions (question, optional history)'
         ]
     ], 'Expense Tracker REST API Documentation');
 });
@@ -165,6 +169,9 @@ $app->group('/api', function ($group) {
     $group->post('/transactions', [TransactionController::class, 'create']);
     $group->put('/transactions/{id}', [TransactionController::class, 'update']);
     $group->delete('/transactions/{id}', [TransactionController::class, 'delete']);
+
+    // AI Assistant
+    $group->post('/ai/ask', [AiController::class, 'ask']);
 })->add(new JwtMiddleware());
 
 $app->run();
